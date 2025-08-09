@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  mysql_target:
+    container_name: mysql_target
+    image: mysql:5.7
+    platform: linux/amd64
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass      # Root password for MySQL (not given to players)
+      MYSQL_DATABASE: ctfdb
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./mysql_data/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./mysql_data/flag2.txt:/etc/mysql/flag2.txt:ro
+    networks:
+      - ctfnet
+
+  ssh_target:
+    container_name: ssh_target
+    build: ./ssh_target
+    depends_on:
+      - mysql_target
+    ports:
+      - "2222:22"                         # SSH for attacker
+      - "8080:80"                         # Web page with hidden hint
+    networks:
+      - ctfnet
+
+networks:
+  ctfnet:
+    driver: bridge
